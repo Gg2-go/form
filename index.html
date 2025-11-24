@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>تسجيل طلاب المعهد التقاني الهندسي</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(135deg, #f0f2f5, #e0f7ff);
+      direction: rtl;
+      text-align: center;
+      padding: 30px;
+      margin: 0;
+    }
+
+    form, #resultPage {
+      background: #ffffff;
+      padding: 30px 25px;
+      max-width: 450px;
+      margin: auto;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    form:hover, #resultPage:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    h2, h3 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: border 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: #007bff;
+      box-shadow: 0 0 5px rgba(0,123,255,0.4);
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(90deg, #007bff, #00aaff);
+      color: white;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #0056b3, #0088cc);
+      transform: translateY(-2px);
+    }
+
+    .link-box {
+      background: #e9f5ff;
+      border: 1px solid #b3e0ff;
+      padding: 15px;
+      border-radius: 15px;
+      margin-top: 20px;
+    }
+
+    .telegram-link {
+      display: inline-block;
+      background: #0088cc;
+      color: white;
+      padding: 12px 25px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .telegram-link:hover {
+      background: #007ab8;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+<h2>📋 استمارة تسجيل الطلاب المستجدين</h2>
+
+<form id="studentForm">
+  <input type="text" name="name" placeholder="الاسم الثلاثي" required>
+  <input type="tel" name="phone" placeholder="رقم الموبايل" required>
+
+  <select name="department" required>
+    <option value="">اختر الاختصاص</option>
+    <option value="العمارة">العمارة</option>
+    <option value="المساحة">المساحة</option>
+    <option value="الإنشاءات">الإنشاءات</option>
+    <option value="الصحية والمائية">الصحية والمائية</option>
+  </select>
+
+  <button type="submit">تسجيل ➜</button>
+</form>
+
+<div id="resultPage" style="display:none;">
+  <h3>✅ تم حفظ بياناتك بنجاح!</h3>
+  <p>اضغط على الرابط أدناه للانضمام إلى مجموعة اختصاصك 👇</p>
+  <div class="link-box">
+    <a id="telegramGroupLink" class="telegram-link" href="#" target="_blank">الانضمام إلى المجموعة</a>
+  </div>
+</div>
+
+<script>
+  // ⚠️ ضع رابط API الخاص بك هنا
+  const sheetdb_api_url = "https://sheetdb.io/api/v1/xa2zfgi7eaxk7";
+
+  // روابط مجموعات الاختصاص
+  const telegramLinks = {
+    "العمارة": "https://t.me/+-9YyfrTi02RkZGM8",
+    "المساحة": "https://t.me/+dCHlpX3rWacyY2Zk",
+    "الإنشاءات": "https://t.me/+25WOD-9y-E5lNTU0",
+    "الصحية والمائية": "https://t.me/+75uYam8rw6Y3ZDA0"
+  };
+
+  const form = document.getElementById("studentForm");
+  const resultPage = document.getElementById("resultPage");
+  const telegramLink = document.getElementById("telegramGroupLink");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    // إضافة الوقت
+    data.timestamp = new Date().toLocaleString();
+
+    try {
+      const response = await fetch(sheetdb_api_url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data })
+      });
+
+      if (!response.ok) {
+        throw new Error("خطأ في الاتصال بقاعدة البيانات");
+      }
+
+      form.style.display = "none";
+      resultPage.style.display = "block";
+      telegramLink.href = telegramLinks[data.department] || "#";
+
+    } catch (err) {
+      alert("❌ فشل الاتصال بقاعدة البيانات، تأكد من رابط SheetDB.");
+    }
+  });
+</script>
+
+</body>
+</html>
